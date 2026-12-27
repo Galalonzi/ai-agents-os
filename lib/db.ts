@@ -1,6 +1,6 @@
-import { Database } from "better-sqlite3";
+import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import * as schema from "./schema";
+import * as schema from "./schema.js";
 
 let db: ReturnType<typeof drizzle<typeof schema>>;
 
@@ -11,6 +11,3 @@ export function getDb() {
   }
   return db;
 }
-
-export type Db = typeof db;
-export type Schema = typeof schema;

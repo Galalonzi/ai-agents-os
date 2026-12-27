@@ -1,5 +1,5 @@
-import { getDb, type Schema } from "./db";
-import * as schema from "./schema";
+import { getDb } from "./db.js";
+import * as schema from "./schema.js";
 
 const now = Math.floor(Date.now() / 1000);
 

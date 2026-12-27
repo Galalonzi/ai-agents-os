@@ -6,7 +6,7 @@ dotenv.config({ path: ".env.local" });
 export default defineConfig({
   schema: "./lib/schema.ts",
   out: "./drizzle",
-  dialect: "better-sqlite3",
+  dialect: "sqlite",
   dbCredentials: {
     url: process.env.DATABASE_URL || "./dev.db",
   },
