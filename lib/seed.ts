@@ -48,7 +48,7 @@ export async function seed() {
   ];
 
   for (const member of members) {
-    db.insert(schema.members).values(member);
+    db.insert(schema.members).values(member).run();
   }
 
   // Seed agenti
@@ -86,7 +86,7 @@ export async function seed() {
   ];
 
   for (const agent of agents) {
-    db.insert(schema.agents).values(agent);
+    db.insert(schema.agents).values(agent).run();
   }
 
   // Seed brain notes
@@ -139,7 +139,7 @@ export async function seed() {
   ];
 
   for (const note of brainNotes) {
-    db.insert(schema.brainNotes).values(note);
+    db.insert(schema.brainNotes).values(note).run();
   }
 
   // Seed board tasks
@@ -192,7 +192,7 @@ export async function seed() {
   ];
 
   for (const task of boardTasks) {
-    db.insert(schema.boardTasks).values(task);
+    db.insert(schema.boardTasks).values(task).run();
   }
 
   // Seed challenge enrolment
@@ -204,7 +204,7 @@ export async function seed() {
     bookedReplies: 8,
   };
 
-  db.insert(schema.challengeEnrolments).values(challengeEnrolment);
+  db.insert(schema.challengeEnrolments).values(challengeEnrolment).run();
 
   // Seed daily outreach logs
   const dailyOutreachLogs = [
@@ -243,7 +243,7 @@ export async function seed() {
   ];
 
   for (const log of dailyOutreachLogs) {
-    db.insert(schema.dailyOutreachLogs).values(log);
+    db.insert(schema.dailyOutreachLogs).values(log).run();
   }
 
   // Seed suite project
@@ -256,7 +256,7 @@ export async function seed() {
     updatedAt: now,
   };
 
-  db.insert(schema.suiteProjects).values(suiteProject);
+  db.insert(schema.suiteProjects).values(suiteProject).run();
 
   // Seed subscriptions
   const subscriptions = [
@@ -287,7 +287,7 @@ export async function seed() {
   ];
 
   for (const sub of subscriptions) {
-    db.insert(schema.subscriptions).values(sub);
+    db.insert(schema.subscriptions).values(sub).run();
   }
 
   console.log("Database seeded successfully!");
