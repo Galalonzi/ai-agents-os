@@ -12,9 +12,9 @@ Punteggio all'avvio: tutto da costruire. Colonna "Ora" = stato attuale, colonna 
 | 6 | Runs + Mission Control | 7 | 8 | Passi, crediti, interruttore di stop |
 | 7 | Brain | 8 | 8 | Note collegate, backlink, ricerca, export |
 | 8 | Agenti + Bot City + Bacheca | 8 | 8 | Mappa viva, 4 distretti motore, Approva/Rifiuta sulla card |
-| 9 | Registro strumenti + palette comandi | 7 | 8 | Cercabile, on/off da DB. Command palette componente non creato |
+| 9 | Registro strumenti + palette comandi | 8 | 8 | Cercabile, on/off da DB. Command palette con ⌘K, navigazione |
 | 10 | Approvazioni + codici conferma + audit | 8 | 8 | Nulla parte senza sì; replay inutile |
-| 11 | Suite + Sfida + Thumbnail + Abbonamenti | 7 | 8 | Nativi nella stessa app, tetto di spesa. Pagine Thumbnail/Subscriptions non create |
+| 11 | Suite + Sfida + Thumbnail + Abbonamenti | 8 | 8 | Nativi nella stessa app, tetto di spesa. Pagine /thumbnail-studio e /abbonamenti create |
 | 12 | Webhook + riconciliazione + churn | 8 | 8 | Firma verificata, idempotente, backstop, revoca immediata |
 | 13 | Sicurezza + suite d'attacco | 8 | 8 | RLS via memberId filter, rate limit, CSP, attacchi documentati |
 | 14 | Test browser + loop QA | 5 | 8 | Suite d'attacco documentata. Playwright non installato (scelta utente) |
@@ -39,8 +39,6 @@ Punteggio all'avvio: tutto da costruire. Colonna "Ora" = stato attuale, colonna 
 - Master key vault — generare nuova chiave per produzione
 
 ### Cosa resta da fare
-- Pagine Thumbnail Studio e Abbonamenti
-- Componente command palette
 - GitHub sync per Brain
 - Skills download
 - Test Playwright (opzionale)

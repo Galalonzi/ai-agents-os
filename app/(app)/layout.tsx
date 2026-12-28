@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentMember } from "@/lib/auth";
+import { CommandPalette } from "@/components/command-palette";
 
 /** Gate membri: ogni pagina dentro (app) ricontrolla sessione e riga membro. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <span className="text-sm opacity-70">{member.email}</span>
       </header>
       {children}
+      <CommandPalette />
     </div>
   );
 }
