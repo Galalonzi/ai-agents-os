@@ -6,6 +6,7 @@ type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
 // Rate-limit key captures IP via headers; used in auth-actions.ts and connections-actions.ts.
 // Trusted proxies are not validated (legacy); if you can front with nginx/CF, pass x-forwarded-for.
+// For CSP report-only path, see next.config.ts header "Content-Security-Policy-Report-Only".
 
 export function rateLimit(
   key: string,
