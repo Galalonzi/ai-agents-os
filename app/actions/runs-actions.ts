@@ -69,7 +69,7 @@ export async function stopRun(runId: number): Promise<{ ok: boolean; error?: str
   if (!row) return { ok: false, error: "Run non trovato." };
   if (row.status !== "running") return { ok: false, error: "Run non in esecuzione." };
 
-  db.update(runs).set({ status: "stopped", completedAt: Math.floor(Date.now() / 1000) }).where(eq(runs.id, runId)).run();
+  db.update(runs).set({ status: "stopped", completedAt: Math.floor(Date.now() / 1000) }).where(and(eq(runs.id, runId), eq(runs.memberId, member.id))).run();
   logAudit(member.id, "run_stopped", String(runId));
   return { ok: true };
 }
