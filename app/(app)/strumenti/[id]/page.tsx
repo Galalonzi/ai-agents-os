@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getTool } from "@/app/actions/tools-actions";
-import { getAdapter } from "@/lib/adapters";
 import type { ToolCatalogEntry } from "@/lib/tools-registry";
 
 export default function ToolDetailPage() {
@@ -25,20 +24,42 @@ export default function ToolDetailPage() {
   }, [id]);
 
   const run = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || !tool) return;
     setRunning(true);
     setOutput("");
 
-    const adapter = getAdapter(engine);
-    if (!adapter) {
-      setOutput("Motore non disponibile.");
-      setRunning(false);
-      return;
-    }
-
     try {
-      for await (const chunk of adapter.stream(`${tool?.name}: ${input}`)) {
-        setOutput((prev) => prev + chunk);
+      const res = await fetch("/api/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: `${tool.name}: ${input}`, engine }),
+      });
+
+      const reader = res.body?.getReader();
+      if (!reader) throw new Error("No body");
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const text = new TextDecoder().decode(value);
+        const lines = text.split("\n").filter(Boolean);
+        for (const line of lines) {
+          const match = line.match(/^data: (.*)$/);
+          if (!match) continue;
+          const payload = match[1];
+          if (payload === "[DONE]") break;
+          if (payload === "[ERROR]") {
+            setOutput((prev) => prev + "\n[errore]");
+            setRunning(false);
+            return;
+          }
+          try {
+            const { text: chunk } = JSON.parse(payload);
+            setOutput((prev) => prev + chunk);
+          } catch {
+            // ignore
+          }
+        }
       }
     } catch {
       setOutput((prev) => prev + "\n[errore]");
