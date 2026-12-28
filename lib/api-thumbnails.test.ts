@@ -1,16 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { getCurrentMember, getThumbnails, createThumbnail } from "@/lib/auth";
-import { GET, POST } from "@/app/api/thumbnails/route";
+import { getCurrentMember, getThumbnails, createThumbnail } from "@/app/actions/thumbnail-actions";
 
 const member = { id: 1, email: "a@b.com" };
 
 vi.mock("@/lib/auth", () => ({
   getCurrentMember: vi.fn(),
-}));
-
-vi.mock("@/app/actions/thumbnail-actions", () => ({
-  getThumbnails: vi.fn(),
-  createThumbnail: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({

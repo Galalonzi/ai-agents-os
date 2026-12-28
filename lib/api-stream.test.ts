@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { getAdapter } from "@/lib/adapters";
-import { GET, POST } from "@/app/api/stream/route";
 
 async function streamToText(res: Response): Promise<string> {
   const reader = res.body?.getReader();
@@ -22,7 +21,7 @@ describe("POST /api/stream", () => {
   });
 
   it("returns 400 when prompt or engine missing", async () => {
-    mockedGetAdapter.mockResolvedValue(undefined);
+    mockedGetAdapter.mockResolvedValue(null);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       body: JSON.stringify({}),
@@ -32,9 +31,14 @@ describe("POST /api/stream", () => {
 
   it("streams chunks from adapter and ends with [DONE]", async () => {
     mockedGetAdapter.mockReturnValue({
-      stream: async function* (_prompt: string) {
+      id: "grok",
+      name: "Grok Bot",
+      async function* stream(_prompt: string) {
         yield "a";
         yield "b";
+      },
+      async testKey(_key: string) {
+        return true;
       },
     });
     const res = await POST(new Request("http://localhost/api/stream", {
