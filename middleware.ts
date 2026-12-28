@@ -4,9 +4,10 @@ import type { NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
-  // Basic security: block suspicious paths
+  // Basic security: block path traversal
   const path = request.nextUrl.pathname;
-  if (path.includes("..") || path.includes("%2e%2e")) {
+  const decoded = decodeURIComponent(path).replace(/\\/g, "/");
+  if (decoded.split("/").some((segment) => segment === "..")) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
