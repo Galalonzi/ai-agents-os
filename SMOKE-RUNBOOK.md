@@ -13,7 +13,7 @@
 ## 4. Sintesi P1
 - toolFlags globale (manca isolamento per membro)
 - CSP permissiva (unsafe-inline / eval)
-- Default di segreti deboli
+- Default di segreti deboli (mitigato: dev-only, 503 in prod)
 - Rate limiter in-memory
 
 ## 5. Sintesi P2

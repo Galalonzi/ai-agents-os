@@ -6,9 +6,14 @@ import { verifySkoolSignature } from "@/lib/skool-webhook";
 import { handleChurn } from "@/lib/churn";
 import { logAudit } from "@/lib/auth";
 
-const SKOOL_WEBHOOK_SECRET = process.env.SKOOL_WEBHOOK_SECRET || "dev-secret";
+const SKOOL_WEBHOOK_SECRET =
+  process.env.SKOOL_WEBHOOK_SECRET ||
+  (process.env.NODE_ENV === "production" ? "" : "dev-secret");
 
 export async function POST(request: NextRequest) {
+  if (!SKOOL_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: "Webhook secret not configured" }, { status: 503 });
+  }
   const body = await request.text();
   const signature = request.headers.get("x-skool-signature") || "";
 
@@ -23,8 +28,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  if (!payload.idempotency_key || !payload.event || !payload.email) {
-    return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    typeof payload.idempotency_key !== "string" ||
+    typeof payload.event !== "string" ||
+    typeof payload.email !== "string" ||
+    !payload.idempotency_key.trim() ||
+    !payload.event.trim() ||
+    !payload.email.trim()
+  ) {
+    return NextResponse.json({ error: "Missing or invalid fields" }, { status: 400 });
   }
 
   const db = getDb();

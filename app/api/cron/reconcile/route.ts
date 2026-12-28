@@ -4,10 +4,15 @@ import { members, syncRuns } from "@/lib/schema";
 import { eq, sql } from "drizzle-orm";
 import { logAudit } from "@/lib/auth";
 
-const RECONCILE_SECRET = process.env.CRON_SECRET || "dev-cron-secret";
+const RECONCILE_SECRET =
+  process.env.CRON_SECRET ||
+  (process.env.NODE_ENV === "production" ? "" : "dev-cron-secret");
 const SMALL_SHARE_THRESHOLD = 0.05; // 5%
 
 export async function GET(request: NextRequest) {
+  if (!RECONCILE_SECRET) {
+    return NextResponse.json({ error: "Cron secret not configured" }, { status: 503 });
+  }
   const secret = request.headers.get("authorization")?.replace("Bearer ", "") || "";
   if (secret !== RECONCILE_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

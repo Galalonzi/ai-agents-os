@@ -1,40 +1,53 @@
-# AUDIT DEEP — AI Agent OS (locale) — aggiornato
+# AUDIT DEEP — AI Agent OS (locale) — aggiornato 37182fb
 
 ## Riferimenti reali (file:funzione)
 
 ### Autenticazione / sessione
-- `lib/auth.ts:getCurrentMember`, `createSession`, `verifySigninCode`, `destroyCurrentSession`, `memberCanSignIn`, `logAudit`
-- `app/actions/auth-actions.ts:requestCode`, `confirmCode`, `signOut` — rate limit per IP+email
+- `lib/auth.ts:getCurrentMember`, `createSession`, `verifySigninCode`, `destroyCurrentSession`, `memberCanSignIn`, `logAudit`, `cleanupExpired`
+- `app/actions/auth-actions.ts:requestCode`, `confirmCode`, `signOut` — rate limit per IP+email (zod)
 
 ### Azioni server (memberId scoping)
-- `app/actions/agents-actions.ts:getAgents` (eq agents.memberId) — OK
-- `app/actions/agents-actions.ts:updateAgentStatus` (and id, memberId) — OK
-- `app/actions/approvals-actions.ts:approveAction` (and id, memberId) — OK
-- `app/actions/runs-actions.ts:stopRun` (and id, memberId) — OK
-- `app/actions/tools-actions.ts:getTools` — legge `toolFlags` globale (P1, no memberId)
-- `app/actions/tools-actions.ts:toggleTool` — scrive `toolFlags` senza memberId (P1)
-- `app/actions/tools-actions.ts:getRecentRunsForTool` — filtrato per runs.memberId
+- `app/actions/agents-actions.ts:getAgents/createAgent/updateAgentStatus/deleteAgent/getBoardTasks/...` — eq memberId OK
+- `app/actions/approvals-actions.ts:getApprovals/createApproval/approveAction/rejectApproval/getConfirmCode` — and id,memberId OK
+- `app/actions/runs-actions.ts:getRuns/stopRun/getMissionControl` — and id,memberId OK
+- `app/actions/tools-actions.ts:getTools` — legge `toolFlags` globale (P1, no memberId); `toggleTool` scrive senza memberId (P1); `getRecentRunsForTool` filtrato per runs.memberId
+- `app/actions/brain-actions.ts` — eq memberId su tutte le read/write
+- `app/actions/connections-actions.ts` — seal + onConflict upsert scoped memberId
+- `app/actions/challenge-actions.ts`, `subscription-actions.ts`, `suite-actions.ts`, `thumbnail-actions.ts` — scoped memberId
 
 ### Endpoint API
-- `app/api/webhooks/skool/route.ts:POST` — verifica firma HMAC, idempotency key
-- `app/api/cron/reconcile/route.ts:GET` — Bearer CRON_SECRET, backstop 5%
+- `app/api/webhooks/skool/route.ts:POST` — HMAC timing-safe, idempotency key, 401/400/200/503 (prod secret mancante)
+- `app/api/cron/reconcile/route.ts:GET` — Bearer CRON_SECRET, backstop 5%, 401/500/200/503
+- `app/api/skills/download/route.ts:GET` — 401 se non autenticato
 
 ### Configurazione
-- `next.config.ts` — CSP con unsafe-inline/unsafe-eval (P1)
+- `next.config.ts` — CSP con unsafe-inline/unsafe-eval (P1), header di sicurezza base
+- `middleware.ts` — solo path traversal guard; nessuna verifica sessione (P2)
 - `lib/vault.ts:getMasterKey` — default rimosso in produzione (hardening applicato)
-- `app/api/webhooks/skool/route.ts` — default `dev-secret` (P1)
-- `app/api/cron/reconcile/route.ts` — default `dev-cron-secret` (P1)
 - `lib/rate-limit.ts` — in-memory single process (P1)
+- `lib/db.ts:getDb` — singleton better-sqlite3, DATABASE_URL fallback ./dev.db
+- `lib/outbox.ts:sendEmail` — scrive file in .outbox/, nessun invio reale
 
 ### toolFlags
 - `lib/schema.ts:toolFlags` — nessuna colonna memberId
 - `app/actions/tools-actions.ts` — lettura/scrittura globale
 
+## Decisioni prese
+- Segreti webhook/cron: default dev-only, 503 in produzione se mancanti (HEAD 37182fb+).
+- `lib/vault.ts`: throw in prod se VAULT_MASTER_KEY mancante.
+
+## Passata estesa (app/actions, app/api, componenti)
+- `app/actions/*`: tutte le server action verificate per sessione + memberId su SELECT/UPDATE/DELETE. Unico residuo P1: `tools-actions.ts` (toolFlags globale, no memberId).
+- `app/api/skills/download/route.ts`: 401 se non autenticato, nessun leak.
+- `lib/seed.ts`: console.log solo in seed (dev, non runtime). Nessun leak di segreti.
+- `lib/outbox.ts`: scrive file in `.outbox/` con filename sanitizzato (regex replace). Nessun traversal.
+- `middleware.ts`: solo path traversal guard; nessuna verifica sessione (P2, auth gate nel layout).
+
 ## Cosa NON toccato e perché
-- `toolFlags` globale: richiede migrazione schema DB (vincolo: no schema DB). Documentato opzioni A/B/C.
+- `toolFlags` globale: richiede migrazione schema DB (vincolo: no schema DB). Opzioni A/B/C documentate in SMOKE-RUNBOOK.
 - CSP: hardening richiede verifica manuale UI.
-- Default segreti webhook/cron: richiede env vars.
 - Rate limiter: migrare a Redis richiede infrastruttura.
 - Middleware: non verifica sessione; auth gate nel layout sufficiente per MVP.
 - `thumbnail-actions.ts:createThumbnail`: outputUrl placeholder fisso (P2).
 - Nessun test automatizzato (P2).
+- Nessuna modifica a schema Drizzle/SQLite, migrazioni, pacchetti, env con segreti reali.
