@@ -1,28 +1,32 @@
 import "server-only";
+import { getRateLimitStore, type RateLimitStore } from "./rate-limit-store";
 
 type Bucket = { count: number; resetAt: number };
 
-// In-memory rate limiter (single process, local build). Upstash Redis in hosting.
-const buckets = new Map<string, Bucket>();
 // Rate-limit key captures IP via headers; used in auth-actions.ts and connections-actions.ts.
 // Trusted proxies are not validated (legacy); if you can front with nginx/CF, pass x-forwarded-for.
 // For CSP report-only path, see next.config.ts header "Content-Security-Policy-Report-Only".
+
+export function getStore(): RateLimitStore {
+  return getRateLimitStore();
+}
 
 export function rateLimit(
   key: string,
   limit: number,
   windowSeconds: number,
 ): { ok: boolean; retryAfterSeconds: number } {
+  const store = getStore();
   const now = Date.now();
-  const bucket = buckets.get(key);
+  const bucket = store.get(key);
   if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowSeconds * 1000 });
+    store.set(key, { count: 1, resetAt: now + windowSeconds * 1000 });
     return { ok: true, retryAfterSeconds: 0 };
   }
   if (bucket.count >= limit) {
     return { ok: false, retryAfterSeconds: Math.ceil((bucket.resetAt - now) / 1000) };
   }
-  bucket.count += 1;
+  store.set(key, { count: bucket.count + 1, resetAt: bucket.resetAt });
   return { ok: true, retryAfterSeconds: 0 };
 }
 
