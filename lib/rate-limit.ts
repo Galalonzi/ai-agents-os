@@ -4,6 +4,8 @@ type Bucket = { count: number; resetAt: number };
 
 // In-memory rate limiter (single process, local build). Upstash Redis in hosting.
 const buckets = new Map<string, Bucket>();
+// Rate-limit key captures IP via headers; used in auth-actions.ts and connections-actions.ts.
+// Trusted proxies are not validated (legacy); if you can front with nginx/CF, pass x-forwarded-for.
 
 export function rateLimit(
   key: string,
@@ -21,4 +23,13 @@ export function rateLimit(
   }
   bucket.count += 1;
   return { ok: true, retryAfterSeconds: 0 };
+}
+
+// Helper to build a safer rate-limit key from request headers (fallback to "local").
+export function getClientKey(headers: { get(name: string): string | null }): string {
+  const forwarded = headers.get("x-forwarded-for");
+  const realIp = headers.get("x-real-ip");
+  const ip = (forwarded?.split(",")[0]?.trim() || realIp || "local");
+  // Normalize to avoid trivial spoofing of multiple spaces.
+  return ip.replace(/\s+/g, "").toLowerCase();
 }

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const PUBLIC_PATHS = ["/", "/accesso"];
+const PUBLIC_PREFIXES = ["/api/", "/_next/", "/favicon.ico"];
+
 export function middleware(request: NextRequest) {
-  const response = NextResponse.next();
+  const path = request.nextUrl.pathname;
 
   // Basic security: block path traversal
-  const path = request.nextUrl.pathname;
   let decoded = path;
   while (true) {
     try {
@@ -21,7 +23,20 @@ export function middleware(request: NextRequest) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
-  return response;
+  // Minimal session gate: protected app routes require os_session cookie.
+  const isPublic =
+    PUBLIC_PATHS.includes(path) ||
+    PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+  if (!isPublic) {
+    const session = request.cookies.get("os_session")?.value;
+    if (!session) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/accesso";
+      return NextResponse.redirect(url);
+    }
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {

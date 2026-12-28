@@ -1,5 +1,3 @@
-"use server";
-
 import { getCurrentMember, logAudit } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { thumbnailRenders } from "@/lib/schema";
@@ -18,7 +16,12 @@ export async function getThumbnails(): Promise<ThumbnailRow[]> {
   const member = await getCurrentMember();
   if (!member) return [];
   const db = getDb();
-  const rows = db.select().from(thumbnailRenders).where(eq(thumbnailRenders.memberId, member.id)).orderBy(desc(thumbnailRenders.id)).all();
+  const rows = db
+    .select()
+    .from(thumbnailRenders)
+    .where(eq(thumbnailRenders.memberId, member.id))
+    .orderBy(desc(thumbnailRenders.id))
+    .all();
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
@@ -41,7 +44,7 @@ export async function createThumbnail(input: { title: string; credits?: number }
     .values({
       memberId: member.id,
       title: input.title.trim(),
-      outputUrl: "https://example.com/thumb-placeholder.png", // STAND-IN (documented in SMOKE-RUNBOOK): No real generation
+      outputUrl: "https://example.com/thumb-placeholder.png", // STAND-IN: No real generation (see lib/adapters.ts)
       credits: input.credits ?? 10,
       status: "pending",
       createdAt: now,
