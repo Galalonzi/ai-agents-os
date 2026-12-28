@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
-    "lint": "eslint lib app middleware.ts next.config.ts",
+    "lint": "eslint lib app middleware.ts next.config.mjs",
     "test:e2e": "playwright test",
     "build": "next build"
   },
