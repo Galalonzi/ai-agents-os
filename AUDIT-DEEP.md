@@ -21,7 +21,7 @@
 - `app/api/skills/download/route.ts:GET` — 401 se non autenticato
 
 ### Configurazione
-- `next.config.ts` — CSP con unsafe-inline/unsafe-eval (P1), header di sicurezza base
+- `next.config.ts` — CSP attuale enforce: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'none';`. Piano graduale: 1) Report-Only con stessa policy per raccogliere violazioni; 2) rimuovere 'unsafe-eval' (richiede verifica build Next.js); 3) sostituire 'unsafe-inline' con nonce/hash (richiede middleware + layout); 4) enforce. Blocca in enforce: script/style inline non hashati, eval, frame embedding.
 - `middleware.ts` — solo path traversal guard; nessuna verifica sessione (P2)
 - `lib/vault.ts:getMasterKey` — default rimosso in produzione (hardening applicato)
 - `lib/rate-limit.ts` — in-memory single process (P1)
