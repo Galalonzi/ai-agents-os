@@ -27,6 +27,7 @@
 - [ ] Invia webhook firmato (POST /api/webhooks/skool) con idempotency_key
 - [ ] Replay stesso key → restituisce `already_processed`
 - [ ] Firma errata → 401
+- [ ] Secret mancante in prod (simulato) → 503
 - [ ] Cron GET /api/cron/reconcile con CRON_SECRET → riconciliazione OK
 
 ### 5. Revoca su churn

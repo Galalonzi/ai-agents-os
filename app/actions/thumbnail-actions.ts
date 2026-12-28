@@ -41,7 +41,7 @@ export async function createThumbnail(input: { title: string; credits?: number }
     .values({
       memberId: member.id,
       title: input.title.trim(),
-      outputUrl: "https://example.com/thumb-placeholder.png",
+      outputUrl: "https://example.com/thumb-placeholder.png", // STAND-IN (documented in SMOKE-RUNBOOK): No real generation
       credits: input.credits ?? 10,
       status: "pending",
       createdAt: now,

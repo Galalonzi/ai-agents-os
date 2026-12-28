@@ -1,4 +1,4 @@
-# AUDIT DEEP — AI Agent OS (locale) — aggiornato 11038cc
+# AUDIT DEEP — AI Agent OS (locale) — aggiornato 2e21898
 
 ## Riferimenti reali (file:funzione)
 
@@ -8,7 +8,7 @@
 
 ### Azioni server (memberId scoping)
 - `app/actions/agents-actions.ts:getAgents/createAgent/updateAgentStatus/deleteAgent/getBoardTasks/...` — eq memberId OK
-- `app/actions/approvals-actions.ts:getApprovals/createApproval/approveAction/rejectApproval/getConfirmCode` — and id,memberId OK
+- `app/actions/approvals-actions.ts:getApprovals/createApproval/approveAction/rejectApproval/getConfirmCode` — and id,memberId OK (verificato 2e21898)
 - `app/actions/runs-actions.ts:getRuns/stopRun/getMissionControl` — and id,memberId OK
 - `app/actions/tools-actions.ts:getTools` — legge `toolFlags` globale (P1, no memberId); `toggleTool` scrive senza memberId (P1); `getRecentRunsForTool` filtrato per runs.memberId
 - `app/actions/brain-actions.ts` — eq memberId su tutte le read/write
@@ -24,7 +24,7 @@
 - `next.config.ts` — CSP attuale enforce: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'none';`. Piano graduale: 1) Report-Only con stessa policy per raccogliere violazioni; 2) rimuovere 'unsafe-eval' (richiede verifica build Next.js); 3) sostituire 'unsafe-inline' con nonce/hash (richiede middleware + layout); 4) enforce. Blocca in enforce: script/style inline non hashati, eval, frame embedding.
 - `middleware.ts` — solo path traversal guard; nessuna verifica sessione (P2)
 - `lib/vault.ts:getMasterKey` — default rimosso in produzione (hardening applicato)
-- `lib/rate-limit.ts` — in-memory single process (P1)
+- `lib/rate-limit.ts` — in-memory single process (P1). Usi: `auth-actions.ts` (code 3/600s, verify 10/600s per IP), `connections-actions.ts` (10/300s per IP+memberId). Nessun uso in route API. Rischio spoof IP: `x-forwarded-for` trusted senza validazione proxy (primo elemento preso). Contratto store condiviso futuro: chiave `action:ip:userId`, TTL window, fallback fail-open, supporto multi-istanza (Redis/Upstash), nessuna installazione ora.
 - `lib/db.ts:getDb` — singleton better-sqlite3, DATABASE_URL fallback ./dev.db
 - `lib/outbox.ts:sendEmail` — scrive file in .outbox/, nessun invio reale
 
@@ -48,6 +48,8 @@
 - CSP: hardening richiede verifica manuale UI.
 - Rate limiter: migrare a Redis richiede infrastruttura.
 - Middleware: non verifica sessione; auth gate nel layout sufficiente per MVP.
-- `thumbnail-actions.ts:createThumbnail`: outputUrl placeholder fisso (P2).
+- `thumbnail-actions.ts:createThumbnail`: outputUrl placeholder fisso `https://example.com/thumb-placeholder.png` (STAND-IN, nessuna generazione reale).
+- `lib/adapters.ts`: tutti e 4 gli adapter (grok/claude/gemini/codex) sono sandbox (`createSandboxAdapter`) che streammano risposta fittizia con delay 80ms; `testKey` ritorna sempre `true` (STAND-IN). Nessun adapter reale presente.
+- `brain-actions.ts`: CRUD note reale (scoped memberId); sync GitHub NON presente nel codice (nessuna chiamata API GitHub); export markdown reale.
 - Nessun test automatizzato (P2).
 - Nessuna modifica a schema Drizzle/SQLite, migrazioni, pacchetti, env con segreti reali.

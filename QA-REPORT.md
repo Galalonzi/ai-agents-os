@@ -1,8 +1,8 @@
-# QA Report — Step 20 (deep cycle) — HEAD 37182fb
+# QA Report — Step 20 (deep cycle) — HEAD 2e21898
 
 ## Esito
 - Step 20: PASS (tsc --noEmit senza errori)
-- Branch: master @ 37182fb (tag v0.15.1-local su ef31b5e)
+- Branch: master @ 2e21898 (tag v0.15.1-local su ef31b5e)
 - Hardening segreti webhook/cron: default dev solo fuori produzione; 503 in prod se mancante
 
 ## Difetti reali
