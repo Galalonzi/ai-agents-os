@@ -6,7 +6,15 @@ const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 
 function getMasterKey(): Buffer {
-  const secret = process.env.VAULT_MASTER_KEY || "dev-master-key-change-in-production";
+  const secret = process.env.VAULT_MASTER_KEY;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("VAULT_MASTER_KEY mancante in produzione.");
+    }
+    // Fallback solo per sviluppo locale; non usare in produzione.
+    const devSecret = "dev-master-key-change-in-production";
+    return createHash("sha256").update(devSecret).digest();
+  }
   // Derive a 32-byte key from the secret using SHA-256
   return createHash("sha256").update(secret).digest();
 }
