@@ -78,6 +78,7 @@ export const enginePreferences = sqliteTable("engine_preferences", {
 
 export const toolFlags = sqliteTable("tool_flags", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  memberId: integer("member_id").references(() => members.id),
   toolId: text("tool_id").notNull(),
   enabled: integer("enabled").notNull().default(1),
 });

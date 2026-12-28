@@ -11,7 +11,7 @@ export async function getTools(): Promise<(ToolCatalogEntry & { enabled: boolean
   if (!member) return [];
 
   const db = getDb();
-  const flags = db.select().from(toolFlags).all();
+  const flags = db.select().from(toolFlags).where(eq(toolFlags.memberId, member.id)).all();
   const flagMap = new Map(flags.map((f) => [f.toolId, f.enabled === 1]));
 
   return TOOLS.map((t) => ({
@@ -30,12 +30,12 @@ export async function toggleTool(id: string, enabled: boolean): Promise<{ ok: bo
   if (!member) return { ok: false, error: "Non autenticato." };
 
   const db = getDb();
-  const existing = db.select().from(toolFlags).where(eq(toolFlags.toolId, id)).all()[0];
+  const existing = db.select().from(toolFlags).where(and(eq(toolFlags.toolId, id), eq(toolFlags.memberId, member.id))).all()[0];
 
   if (existing) {
-    db.update(toolFlags).set({ enabled: enabled ? 1 : 0 }).where(eq(toolFlags.toolId, id)).run();
+    db.update(toolFlags).set({ enabled: enabled ? 1 : 0 }).where(and(eq(toolFlags.toolId, id), eq(toolFlags.memberId, member.id))).run();
   } else {
-    db.insert(toolFlags).values({ toolId: id, enabled: enabled ? 1 : 0 }).run();
+    db.insert(toolFlags).values({ memberId: member.id, toolId: id, enabled: enabled ? 1 : 0 }).run();
   }
   return { ok: true };
 }

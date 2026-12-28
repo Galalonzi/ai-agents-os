@@ -1,0 +1,1 @@
+ALTER TABLE `tool_flags` ADD `member_id` integer REFERENCES members(id);
