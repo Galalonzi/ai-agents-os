@@ -30,17 +30,17 @@ describe("POST /api/stream", () => {
   });
 
   it("streams chunks from adapter and ends with [DONE]", async () => {
-    mockedGetAdapter.mockReturnValue({
-      id: "grok",
+    mockedGetAdapter.mockResolvedValue({
+      id: "grok" as const,
       name: "Grok Bot",
-      async function* stream(_prompt: string) {
+      stream: async function*(_prompt: string) {
         yield "a";
         yield "b";
       },
-      async testKey(_key: string) {
+      testKey: async function(_key: string) {
         return true;
       },
-    });
+    } as const);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -52,7 +52,7 @@ describe("POST /api/stream", () => {
   });
 
   it("returns 404 when adapter not found", async () => {
-    mockedGetAdapter.mockReturnValue(null);
+    mockedGetAdapter.mockResolvedValue(null);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       body: JSON.stringify({ prompt: "x", engine: "nope" }),
