@@ -234,3 +234,34 @@ export async function writeBrainMemory(input: {
 
   return { ok: true };
 }
+
+/** Export manuale del Brain in formato Markdown con backlink. Nessuna chiamata esterna automatica. */
+export async function exportBrainMarkdown(): Promise<{ ok: boolean; markdown?: string; error?: string }> {
+  const member = await getCurrentMember();
+  if (!member) return { ok: false, error: "Non autenticato." };
+
+  const notes = await getNotes();
+  if (notes.length === 0) return { ok: true, markdown: "# Brain\n\nNessuna nota." };
+
+  const titleById = new Map(notes.map((n) => [n.id, n.title]));
+  const lines: string[] = [`# Brain — esportazione manuale`, ``];
+
+  for (const note of notes) {
+    lines.push(`## ${note.title}`);
+    lines.push(`Cartella: ${note.folder}`);
+    lines.push("");
+    lines.push(note.content);
+    lines.push("");
+    if (note.linkedNotes.length > 0) {
+      lines.push("Backlink:");
+      for (const lid of note.linkedNotes) {
+        const lt = titleById.get(lid);
+        if (lt) lines.push(`- [[${lt}]]`);
+      }
+      lines.push("");
+    }
+  }
+
+  logAudit(member.id, "brain_export_markdown", `${notes.length} note`);
+  return { ok: true, markdown: lines.join("\n") };
+}
