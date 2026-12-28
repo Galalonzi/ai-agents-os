@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "lint": "eslint lib app middleware.ts next.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build": "next build"
   },
   "keywords": [],
   "author": "",
