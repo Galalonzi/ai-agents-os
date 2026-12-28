@@ -1,5 +1,4 @@
 import { defineConfig } from "vitest/config";
-import path from "node:path";
 
 export default defineConfig({
   test: {
@@ -8,7 +7,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "server-only": path.resolve(__dirname, "./lib/server-only-mock.ts"),
+      "server-only": "./lib/server-only-mock.ts",
+      "@": "./",
     },
   },
 });

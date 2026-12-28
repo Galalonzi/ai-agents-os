@@ -1,6 +1,8 @@
-node_modules/ 
-.next/ 
-.env* 
-*.db 
+node_modules/
+.next/
+.env*
+*.db
+*.sqlite
 *.log
-!.env.example 
+tsconfig.tsbuildinfo
+!.env.example
