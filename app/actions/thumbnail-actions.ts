@@ -1,3 +1,5 @@
+"use server";
+
 import { getCurrentMember, logAudit } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { thumbnailRenders } from "@/lib/schema";
