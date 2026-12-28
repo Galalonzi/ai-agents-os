@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "lint": "eslint lib app middleware.ts next.config.ts",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -23,12 +25,15 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
-    "typescript": "^7.1.2"
+    "eslint": "^10.17.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

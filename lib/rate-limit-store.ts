@@ -30,9 +30,17 @@ export class InMemoryRateLimitStore implements RateLimitStore {
 }
 
 // Singleton default store (in-memory). Inject a distributed store at bootstrap if configured.
+import { createRedisStoreFromEnv } from "./rate-limit-store-redis";
+
 let defaultStore: RateLimitStore = new InMemoryRateLimitStore();
+let redisAttempted = false;
 
 export function getRateLimitStore(): RateLimitStore {
+  if (!redisAttempted) {
+    redisAttempted = true;
+    const redis = createRedisStoreFromEnv();
+    if (redis) defaultStore = redis;
+  }
   return defaultStore;
 }
 
