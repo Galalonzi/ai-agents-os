@@ -1,23 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
-
-const { getAdapter } = vi.hoisted(() => ({
-  getAdapter: vi.fn(),
-}));
-
-vi.mock("@/lib/adapters", () => ({
-  getAdapter,
-}));
-
-vi.mock("next/server", () => {
-  class NextResponse extends Response {
-    constructor(body: any, init: ResponseInit = {}) {
-      super(body, init);
-    }
-  }
-  return { NextResponse };
-});
-
-import { POST } from "@/app/api/stream/route";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { getAdapter } from "@/lib/adapters";
+import { GET, POST } from "@/app/api/stream/route";
 
 async function streamToText(res: Response): Promise<string> {
   const reader = res.body?.getReader();
@@ -31,9 +14,15 @@ async function streamToText(res: Response): Promise<string> {
   return out;
 }
 
+const mockedGetAdapter = vi.mocked(getAdapter);
+
 describe("POST /api/stream", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
   it("returns 400 when prompt or engine missing", async () => {
-    getAdapter.mockResolvedValue(undefined);
+    mockedGetAdapter.mockResolvedValue(undefined);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       body: JSON.stringify({}),
@@ -42,7 +31,7 @@ describe("POST /api/stream", () => {
   });
 
   it("streams chunks from adapter and ends with [DONE]", async () => {
-    getAdapter.mockReturnValue({
+    mockedGetAdapter.mockReturnValue({
       stream: async function* (_prompt: string) {
         yield "a";
         yield "b";
@@ -59,7 +48,7 @@ describe("POST /api/stream", () => {
   });
 
   it("returns 404 when adapter not found", async () => {
-    getAdapter.mockReturnValue(null);
+    mockedGetAdapter.mockReturnValue(null);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       body: JSON.stringify({ prompt: "x", engine: "nope" }),
