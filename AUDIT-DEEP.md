@@ -1,4 +1,4 @@
-# AUDIT DEEP — AI Agent OS (locale) — aggiornato 37182fb
+# AUDIT DEEP — AI Agent OS (locale) — aggiornato 11038cc
 
 ## Riferimenti reali (file:funzione)
 
