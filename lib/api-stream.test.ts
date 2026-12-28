@@ -1,5 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { getAdapter } from "@/lib/adapters";
+import { POST } from "@/app/api/stream/route";
+import { getAdapter } from "./adapters";
+
+vi.mock("./adapters", () => ({
+  getAdapter: vi.fn(),
+}));
+
+const mockedGetAdapter = vi.mocked(getAdapter);
 
 async function streamToText(res: Response): Promise<string> {
   const reader = res.body?.getReader();
@@ -13,15 +20,13 @@ async function streamToText(res: Response): Promise<string> {
   return out;
 }
 
-const mockedGetAdapter = vi.mocked(getAdapter);
-
 describe("POST /api/stream", () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
 
   it("returns 400 when prompt or engine missing", async () => {
-    mockedGetAdapter.mockResolvedValue(null);
+    mockedGetAdapter.mockReturnValue(null);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       body: JSON.stringify({}),
@@ -30,17 +35,15 @@ describe("POST /api/stream", () => {
   });
 
   it("streams chunks from adapter and ends with [DONE]", async () => {
-    mockedGetAdapter.mockResolvedValue({
-      id: "grok" as const,
+    mockedGetAdapter.mockReturnValue({
+      id: "grok",
       name: "Grok Bot",
       stream: async function*(_prompt: string) {
         yield "a";
         yield "b";
       },
-      testKey: async function(_key: string) {
-        return true;
-      },
-    } as const);
+      testKey: async () => true,
+    });
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -52,7 +55,7 @@ describe("POST /api/stream", () => {
   });
 
   it("returns 404 when adapter not found", async () => {
-    mockedGetAdapter.mockResolvedValue(null);
+    mockedGetAdapter.mockReturnValue(null);
     const res = await POST(new Request("http://localhost/api/stream", {
       method: "POST",
       body: JSON.stringify({ prompt: "x", engine: "nope" }),
