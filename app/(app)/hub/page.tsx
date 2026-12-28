@@ -106,7 +106,7 @@ export default function HubPage() {
             <div className="flex items-center gap-2 text-sm">
               <span className="opacity-60">Motore:</span>
               <span className="font-medium text-purple-400">{run.engine}</span>
-              <span className="text-xs opacity-50">— {run.reason}</span>
+              <span className="text-xs opacity-50">- {run.reason}</span>
             </div>
             <div className="mt-3 whitespace-pre-wrap text-sm">{run.output}</div>
             {run.running && <div className="mt-2 h-1 w-full animate-pulse rounded bg-purple-500/30" />}
