@@ -90,7 +90,7 @@ export async function approveAction(id: number, confirmCode: string): Promise<{ 
     return { ok: false, error: "Codice di conferma non valido." };
   }
 
-  db.update(approvals).set({ status: "approved", confirmedCode: confirmCode }).where(eq(approvals.id, id)).run();
+  db.update(approvals).set({ status: "approved", confirmedCode: confirmCode }).where(and(eq(approvals.id, id), eq(approvals.memberId, member.id))).run();
   logAudit(member.id, "approval_approved", String(id));
   return { ok: true };
 }

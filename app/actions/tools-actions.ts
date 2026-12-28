@@ -48,7 +48,7 @@ export async function getRecentRunsForTool(toolId: string): Promise<{ id: number
   const rows = db
     .select()
     .from(runs)
-    .where(and(eq(runs.memberId, member.id), eq(runs.engine, ""))) // placeholder filter
+    .where(eq(runs.memberId, member.id))
     .orderBy(desc(runs.id))
     .limit(5)
     .all();
